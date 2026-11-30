@@ -1,0 +1,34 @@
+name: Rename profile calibration repository
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  rename:
+    if: github.event.issue.title == 'rename-profile-aware-human-response-calibration'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rename repository and set metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_NAME: profile-aware-human-response-calibration
+          DESCRIPTION: Reliability-first, profile-aware calibration with finite-sample risk, utility, distribution-shift, and sequential release certification.
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}" -f name="$TARGET_NAME" -f description="$DESCRIPTION" -F private=true
+          printf '%s\n' '{"names":["probability-calibration","risk-control","statistical-certification","human-response-modeling","covariate-shift","uncertainty-quantification","sequential-testing","reliable-machine-learning","model-validation","finite-sample","distribution-shift","reproducible-research","selective-prediction","survey-methodology","calibration"]}' > topics.json
+          gh api --method PUT "repos/${GITHUB_REPOSITORY_OWNER}/${TARGET_NAME}/topics" --input topics.json
+
+      - name: Close trigger issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh issue close "${{ github.event.issue.number }}" --repo "$GITHUB_REPOSITORY" --comment 'Repository rename workflow completed. Review the workflow result.' || true
