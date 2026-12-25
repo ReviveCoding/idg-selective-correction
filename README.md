@@ -1,7 +1,9 @@
 # IDG Selective Correction
 
-This private repository is reserved for the IDG Selective Correction project.
+This repository documents the IDG Selective Correction studies.
 
-The repository is intentionally kept minimal until the correct project source is added.
+The technical report draws on the audited study record. The implementation and original experiment archives are maintained separately.
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
