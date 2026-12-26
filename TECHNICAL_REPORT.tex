@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize idg-selective-correction}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Selective directional correction for gradient boosting}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Selective directional correction for gradient boosting\par}
 
@@ -46,11 +52,11 @@
 
 A residual model can predict the right direction and still make an estimate worse. The IDG studies examine how much to move a prediction, when to retain its original value and how the comparator changes the conclusion. This account follows the audited English research report of 20 November 2026. The implementation and underlying experiment archives are outside this checkout.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 A directional correction can overshoot the conditional mean. A multiplicative shrinkage step makes that risk measurable using the joint moment of a held-out residual and a proposed move.
 
-\sub{Why direction alone is insufficient}
+\section{Why direction alone is insufficient}
 
 Let $v$ be a base prediction, $y$ the target and $d$ a proposed change. Expanding the two squared errors gives
 
@@ -69,13 +75,37 @@ Direct correction and bounded blends & Squared error under matched movement & Ar
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/idg-selective-correction/tree/4ae9ee94d21a9df9afa6666e6f208d25fdbae436}{\texttt{4ae9ee94d21a}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
 
-\begingroup \small\linespread{1.02}\selectfont 
+
+\section{Estimating the correction without using the outcome twice}
+
+\subsection{Conditional projection}
+
+For decision information $\mathcal F$ and a proposed direction $d$, let $A=E[d^2\mid\mathcal F]$ and $B=E[d(y-v)\mid\mathcal F]$. Suppose the residual and direction have finite second moments and the action strength $t$ is chosen in the unit interval using $\mathcal F$. Completing the square gives
+
+\mathline{E[G(t)\mid\mathcal F]=2Bt-At^2={B^2\over A}-A(t-B/A)^2\quad(A>0).}
+
+The best feasible step is the projection of $B/A$ onto $[0,1]$. If $A=0$, the direction is zero almost surely in that stratum and all strengths tie. When $B\leq0$ the preferred response is abstention. When $B\geq A$ the unconstrained solution is at least one and the full move is optimal among feasible choices.
+
+\subsection{Penalizing departures from a pooled step}
+
+For a new drive or short engine prefix a group-specific ratio can have a small denominator. Let $t_0$ be fitted on pooled development data and subtract $\lambda(t-t_0)^2$ from the estimated gain. Differentiating and imposing the box yields
+
+\mathline{\hat t=\operatorname{clip}_{[0,1]}\left({\hat B+\lambda t_0\over\hat A+\lambda}\right),\qquad\lambda>0.}
+
+The interior expression is a weighted average of the local and pooled steps when $\hat A>0$. If the observed moves vanish, the empirical cross-product also vanishes and the result is $t_0$. Shrinkage avoids dividing by near-zero energy. It cannot remove bias from estimating the direction on the same target used to evaluate it.
+
+\subsection{Several correlated proposals}
+
+For a matrix $D$ of prediction changes and residual vector $r$, the improvement from coefficients $a$ is $2a^\top D^\top r-a^\top D^\top D a$. A positive ridge penalty gives a unique unconstrained optimum even for identical proposals. Duplicating a column cannot enlarge the unregularized linear span. With box constraints it can change attainable movement, so a two-stage ablation must control total displacement before attributing a gain to direction labels.
+
+\section{Results for the specified comparison}
+
+\begingroup 
 
 \sub{Mixed-bias regression}
 
@@ -107,7 +137,17 @@ The comparison with the spline changes the scale of the question. The prespecifi
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How far to move a prediction}
+
+
+\section{Dependence across tasks}
+
+For held-out units evaluate both methods at identical prefixes or frames. With $m$ engines and $n_e$ windows for engine $e$, the equal-engine contrast is $m^{-1}\sum_e n_e^{-1}\sum_t d_{et}$. Pooled windows instead weight an engine by observed trajectory length. A longer trajectory can supply more windows despite offering no new engine-level draw.
+
+To isolate the policy effect freeze the proposal bank, acquisition cost and movement budget. Compare the signed step, either ordering of constrained steps and a direct fit before consulting a learned switch. A selector trained on out-of-fold prediction errors has a different target from one trained on fitted residuals. A per-row best candidate chosen after observing the target supplies an upper bound for that bank subject to identical constraints.
+
+The scalar projection concerns squared error. Average precision after suppression and acquisition time require their own metrics. A smaller residual norm implies no monotone improvement in either.
+
+\section{How far to move a prediction}
 
 Freeze the base model and correction score $d(X)$ before estimating any shrinkage. Write $r=y-v$, $A=E[rd]$ and $B=E[d^2]$. Assume finite second moments and $B>0$. A scalar $\lambda$ acts on every proposed move in this diagnostic.
 
@@ -136,45 +176,207 @@ Among convex combinations of the original prediction and its corrected value, th
 
 Gains are divided by $B$. In the weaker alignment example, a half step breaks even and a full step loses half a unit. The illustrative scalar blend does not recover the coefficients of CONVEX\_THREE. Those coefficients require the original candidate predictions.
 
-\chaptertitle{04\quad VERIFICATION}{Training variation and evaluation variation}
+
+
+\section{Development from directional steps to engine transfer}
+
+\subsection{First directional experiments and matched alternatives}
+
+{\small\sffamily\color{Muted}A1, pp. 4, 6\par}\nopagebreak
+
+One developmental seed pair and five independent confirmatory pairs were evaluated. T1 used 2,048 base rows, 2,048 inner-update rows, 1,024 outer-update rows, 1,024 model-selection rows, 768 C-fit rows and 256 C-selection rows per world. Final tests used 4,096 rows per independent seed. Symmetric and spatial-bias conditions shared the same underlying inputs and responses. Initial experiments ran on CPU.
+
+Tree actions used 32 depth-two updates per action, 17 possible leaf increments, minimum leaf size 32 and learning rate 0.1. Tree candidate selection tested five action scales from 0 to 1. The terminal neural corrector C learned the residual on separate data, with its output bounded at $\pm$0.1. There were 12 base fits, 108 neural trajectories, 216 tree correction fits and 118 fitted terminal correctors after prefix sharing. Archived checks covered 1,419,264 method-level predictions and scalar finite-difference controls.
+
+In the spatial-bias condition ALT reduced MSE 2.38\%, from 0.1566972 to 0.1529737, with five paired wins. It had no confirmed gain in the symmetric or heteroscedastic conditions. No registered before-C or after-C comparison established an advantage of differentiating through follower retraining. Three tree selection objectives selected identical models in all 15 seed/environment combinations. Early paired t inference uses five differences. Its small p-values should be read under its parametric assumptions.
+
+One new development seed and five new evaluation seeds crossed symmetric or heteroscedastic noise with a uniform downward displacement of 0 or 0.5 standard deviations. Each evaluation seed contributed 4,096 distinct inputs, shared across conditions. Across development and evaluation, 1,206 fits comprised 6 base models, 624 I/D fits, 48 expectile fits, 96 variance predictors and 432 C fits. A further 648 comparisons examined local gradients.
+
+E1 added u, d and min(u,d) to an XQV variance model using inputs x, base prediction q and corrected prediction V. Two independent outcomes at the same x supplied a variance target. Variance-target MSE is in fourth powers of standardized response units. PATH reduced it by 1.13\% to 9.82\% against XQV, winning in all five seeds of each environment. Each Holm p was 0.137. Jointly shuffling the three path features retained much of the gain. In the biased constant-variance case, XQV predicted mean variance 0.2607, PATH 0.2473 and the truth was 0.0789.
+
+E2 allocated follower updates under a common work budget. The response policy selected K=1 on all 16,440 updates. Under 2,800 units, fixed K=1 completed 933 updates and the response policy 822. Its modest improvement over fixed K=3 did not survive the registered comparisons. Its MSE exceeded fixed K=1 in every environment.
+
+E3 differentiated through five temporary C updates. With 5,600 work units, the baseline took 1,400 updates, the detached-C control 622 and full differentiation 400. FULL+C was 0.17\% to 2.09\% worse than baseline+C. At the same 400th update before applying C, DIRECT and FULL differed by less than 0.000001 in mean MSE. The final corrector changed predictions by only 0.00105 standardized units on average.
+
+E4 combined variance, follower response and terminal correctability. All 8,620 updates chose K=1. Removing the noise or C signal, or replacing PATH with XQV, produced identical final predictions in every one of the 20 seed/environment combinations. Fourteen of 20 registered contrasts had zero paired differences across all five seeds. Exact ties under this policy do not identify equivalence for other policies.
+
+\subsection{Predeclared families and component isolation}
+
+{\small\sffamily\color{Muted}A1, p. 9\par}\nopagebreak
+
+The main study paired 16 seeds across four environments. Its 17 prespecified comparisons covered variance calibration (V), follower work (K), terminal correction (C), multistage trees (T), budget allocation (B), engine RUL (R) and vehicle localization (L). Five comparisons favored the proposal after Holm adjustment, three favored the reference and nine remained unresolved. A fresh interval study had its own two-test family.
+
+For a proposed move $\delta$ from prediction v, realized squared-error reduction equals 2$\delta$(y-v)-$\delta^2$. Training a gain model on independent labels estimates which moves are worth making. At a common 20\% budget, GAIN20 achieved MSE 0.171571 against RANDOM20 at 0.175312, a 2.13\% reduction. The same principle improved drive-average matched-box IoU from 0.77163 to 0.78098. The loss and aggregation units differ between the two tasks.
+
+A scale adjustment reduced variance-target MSE by 36.16\% compared with the uncalibrated XQV reader. Conditional path shuffling offered little evidence that the movement of a particular sample identified its own noise. An input spline fit the variance target better but produced unstable normalized intervals at small estimated scales. On fresh seeds a scale floor reduced interval score by 85.72\% against that unstable reference.
+
+VALUE and PERMUTED spent the same budget estimating where extra follower steps would help. Their difference was unresolved. Fixed K=1 took more training updates and outperformed VALUE. A bounded ridge terminal correction improved over the original small neural C. Adding path features did not improve over ridge on XQV. Four signed tree stages beat four directional stages, and the game-response control was indistinguishable from its stopped-response version at the registered threshold.
+
+C-MAPSS used engine-disjoint base, correction and selection partitions of 55\%, 25\% and 20\% within each official training subset. Separate FD001$\to$FD003 and FD002$\to$FD004 evaluations froze the source models. A health-clock prior did not beat direct residual correction on the four-subset comparison. In KITTI, expansion recovered area, while direct correction using candidate evidence often provided better precise localization.
+
+\subsection{When the correction policy can fail}
+
+{\small\sffamily\color{Muted}A1, pp. 13, 14\par}\nopagebreak
+
+A base prediction of zero and a proposed +1 move increase expected squared error from 9 to 10 when the outcome is $\pm$3 with equal probability. If the outcome is always 2, the same move reduces error from 4 to 1. The design learns conditional gain from observable features and retains a zero-action option.
+
+For residual r and candidate $\delta$ the gain at strength t is 2t$\delta$r-$t^2$ $\delta^2$. Given available features, the optimal strength in the unit interval clips E[$\delta$r]/E[$\delta^2$] where the denominator is positive. With r=1 and $\delta$=3, t=1/3 eliminates error. The full action overshoots. Near-zero correction energy makes estimated ratios unstable.
+
+Many upward and downward moves have the same difference. An apparent ordering advantage can come from asymmetric role loss, net movement limits or expert count. Preserve net range, permute intermediate movement within base-score strata, and compare signed and parallel controls.
+
+At budget 4, actions of cost/gain (3,5), (2,3), (2,3) defeat a greedy gain/cost rule: the two smaller actions yield 6. Count scoring and feature acquisition as well as accepted actions.
+
+Coverage of 94\% on 80\% of examples and 74\% on the routed 20\% gives 90\% overall. Pooled coverage conceals undercoverage among the examples receiving extra work. Reselecting the highest-scoring rows in a batch can couple their decisions.
+
+If $\delta$=X for X in (-1,+1) and r=X, full correction gains 1. When r=-X it loses 3 with the same observable inputs. A feature-only drift screen can miss the change.
+
+With audit probability 0.1, predicted gain 0.02 and observed gain 0.04, the augmented estimate is 0.22 when audited and 0.02 otherwise. Its expectation is 0.04. Low support inflates variance. A group with zero audit probability has no outcome information.
+
+With equal costs, additive gains and simultaneous per-action error at most $\epsilon$, the top-k policy has total regret at most 2$k\epsilon$. A nominal 0.002 margin between actions each uncertain by 0.004 can reverse.
+
+\subsection{Routing and measurement in the intermediate experiments}
+
+{\small\sffamily\color{Muted}A1, p. 15\par}\nopagebreak
+
+The base routing study evaluated 17 policies across 16 fresh seeds, four environments and four scenarios, yielding 4,352 summary rows. Direction controls included 512 two-head model pairs and 16 mixed-environment selectors. Twelve interval methods produced 3,072 summary rows, with 128 independent calibration blocks per configuration. A separate compact-policy follow-up added 1,344 rows on another 16 seeds. The audit rerun reconstructed 6,498 metrics. The largest absolute discrepancy was 4.55 $\times$ $10^{-10}$.
+
+Choosing between two residual candidates reduced MSE from 0.172679 to 0.172037 versus the MOM reference. Against the validation-selected single candidate the exploratory reduction was 0.101\%. The apparent advantage of continuous shrinkage changed when the full-strength control used the same learner. On the spatial-positive experiment, direction plus role restrictions beat the signed, range-matched reference by 1.26\%. shuffling the intermediate path changed little.
+
+The six new Tracking drives contributed 144 frames. Five contained matched cars for the primary localization comparison. Both selectors chose the same 67 boxes and actions, so the first matched-IoU contrast was exactly zero. Compared with raw detection on the six drives, NEW\_\allowbreak{}BOTH increased AP70 from 0.34353 to 0.36299, while the 29 small matched cars had lower IoU (0.6672 to 0.6599). Global mean improvement does not guarantee improvement on small objects.
+
+Equal-weight evaluation across the four official engine subsets favored a simple signed residual, RMSE 25.88, versus 25.98 for the health prior and 26.09 for the age prior. At the historical PHM08 cutoff, the selector operated on only 5 of 218 engines. A full age prior achieved RMSE 67.25 versus 82.29 for the selector. The later preprocessing experiment identifies the contribution of a source/target operating-code mismatch.
+
+A calibrated 90\% interval must account for the policy that moves its center. Source calibration can stabilize width, while target noise reversal and selected subsets can degrade coverage. The route-specific floor worsened interval score versus the pooled floor in the prespecified comparison. Performance of individual intervals, worst strata and route coverage are listed together in the evidence tables.
+
+With a simulated budget of 800 cost units, integer allocation achieved MSE 0.173872 against greedy allocation at 0.173877. Streaming allocation averaged 832.55 selections against a batch ceiling of 800. On actual CPU detection runs, two development latency spikes of 52.73 and 70.01 seconds made a selected p95 allowance unusually loose. At 20\% capacity, the paired median latency ratio for the new versus old detector policy was 0.92 with interquartile range 0.72-1.20. Timing did not establish a general speedup.
+
+Selective feedback audits simulated labels missing at random, completely at random and outcome-dependent missingness. Under row-level missing at random, the naive gain estimate had bias +0.01229. The mean true gain was 0.00518. IPW and DR had absolute bias below 0.00001. Their RMSEs were 0.00080 and 0.00076. The effective sample size in block audits was much smaller, and outcome-dependent missingness left bias even for DR.
+
+\subsection{Transfer to new drives and engines}
+
+{\small\sffamily\color{Muted}A1, p. 21\par}\nopagebreak
+
+Seven neural strategies were trained on each of 16 new direction seeds (600-615). BLIND\_\allowbreak{}GATE3 chose among SIGNED, UP\_\allowbreak{}DOWN and DOWN\_\allowbreak{}UP using predicted relative squared-loss reduction. It beat a validation-selected member of this restricted set by 3.21\% on MIX. A separate direct residual scored 0.185115 versus 0.190971 for the gate. This result motivated testing direction as an addition to a direct residual.
+
+KITTI Object drives were excluded if their physical identity overlapped the previous Object or Tracking cohorts. On FRESH36 the expanded geometry menu increased AP101 from 0.489980 to 0.491644, an unresolved absolute change of 0.001664. Enabling additional higher-resolution boxes recovered 49 more true detections and added 195 false detections without changing AP101. That trade-off motivated the v1.7 acceptance filter.
+
+A frozen FD002 pipeline assigned operating groups from three channels. The intervention reconstructed the third code from the closest source centroid in the first two standardized channels, then intervened on group assignment, feature encoding, or both. On 218 labeled PHM08 trajectories, the sensor baseline had RMSE 82.328 raw, 82.328 with feature-only alignment, 22.297 with group-only alignment and 22.297 with both. No exact eight-cycle sensor prefix duplicates were found in the checked cross-cohort comparisons. Two artificial code remappings of the FD004 completed fleet were restored with zero maximum prediction discrepancy.
+
+For blind PHM08\_\allowbreak{}FINAL, temporal consistency compares the decrease in predicted RUL between an earlier and later observation with the elapsed cycles. Alignment reduced that MSE by 92.14\% in 435 engines. On 249 completed FD004 trajectories with labels, the clock prior reduced absolute RUL MSE by an estimated 2.69\% with Holm p = 0.773. The two endpoints answer different research questions.
+
+On a separate DS08c benchmark the upstream RAW, OPS, POLY, BIN and AUG models compared raw sensors, operating conditions and different forms of expected sensor-response removal. A sixth age-only control used decreasing isotonic regression. The development-selected single model was AGE. It had test RMSE 6.955. A global mix of OPS and AUG reached 4.609, motivating the phase-specific analysis.
+
+\subsection{Later regression protocol and matched fits}
+
+{\small\sffamily\color{Muted}A1, pp. 24, 25\par}\nopagebreak
+
+The protocol locked seven contrasts before scoring this release, after v1.6 aggregates had been inspected. D1 and D2 compare the same candidate on the same 16 new independently fitted seeds. D3 uses the conventional model chosen on source validation. The seven-test family also includes one KITTI utility test, two FD004 tests and one routing test. Sign-flip tests enumerated all 65,536 assignments for 16 seeds and sampled 32,767 for drives or engines. Intervals are individual percentile intervals from 5,000 paired cluster bootstrap draws. For pooled KITTI utility, the denominator in each resample is the number of images in the resampled drives.
+
+On each seed, the training data for the base GBRT contain 2,048 rows. Direction models use four additional disjoint sets of 2,048 MIX rows for inner updates, outer updates, checkpoint selection and gate training. The held-out target is standardized using the base-training mean and standard deviation. The spatial bias is $\pm$0.5 tanh(3$x_1$). The constant bias has magnitude 0.5$\surd$(1-tanh(3)/3), chosen to match its root-mean-square magnitude. MIX weights no shift, positive spatial, negative spatial, positive constant and negative constant equally. NEG\_\allowbreak{}HEAVY weights them 0.12, 0.06, 0.62, 0.05 and 0.15, respectively. Profile identity is withheld from the gate.
+
+The direct network accepts the eight features plus q through two hidden layers of width 48 and clips its residual to [-1,1]. SIGNED and DIRECT\_\allowbreak{}PARALLEL allow each stage to move in [-0.5,0.5]. UP\_\allowbreak{}DOWN and DOWN\_\allowbreak{}UP constrain each magnitude to and reverse the order. UP\_\allowbreak{}NO\_\allowbreak{}ROLE removes the asymmetric loss terms. UP\_\allowbreak{}SHUFFLE permutes the first-stage movement within base-score quartiles before using it as evidence for the second stage. The direct arm also incurs a squared-movement penalty. Training uses batches of 64, 400 outer steps, three inner updates per outer step and validation checkpoints every 50 outer steps.
+
+For BLIND\_\allowbreak{}GATE3, two histogram gradient boosters estimate the squared-loss reduction relative to SIGNED. The candidate with the largest expected reduction wins, with zero assigned to retaining SIGNED. Each regressor has 48 iterations, at most seven leaves and minimum leaf size 64. GAIN\_\allowbreak{}SWITCH uses a further 60 iterations, seven leaves, minimum leaf size 70 and L2 penalty 8 to estimate the gain of BLIND\_\allowbreak{}GATE3 over DIRECT\_\allowbreak{}ONE. Its source-validation thresholds were infinity, 0.02, 0.008, 0.003, 0.001 and zero.
+
+CONVEX\_\allowbreak{}TWO stacks the direct network and q. CONVEX\_\allowbreak{}THREE adds BLIND\_\allowbreak{}GATE3. The weights are nonnegative and sum to one. Their training minimizes held-out squared error. Across new seeds the mean three-way weights were approximately 0.620 direct, 0.380 directional and 0.000 base. HGB\_\allowbreak{}RESIDUAL fits 120 boosting iterations to y-q with 15 leaves, minimum leaf size 30, learning rate 0.055 and L2 penalty 4. SPLINE\_\allowbreak{}RIDGE uses six-knot cubic spline bases for the original features, all 28 distinct pairwise feature products, and q. The transformed inputs are standardized and ridge uses $\alpha$=2.
+
+Tree counts refer to the distinct fitted inference components of a pipeline. Fitting every model evaluated during development costs more. The direct neural comparator was frozen during the additional calibration stage. The spline and HGB used its new labels. These results support a comparison of configured pipelines. A test of directional inductive bias would require an equally sized and trained pool of unconstrained experts under the same gate and tuning budget.
+
+\subsection{Selection on the mixed-bias generator}
+
+{\small\sffamily\color{Muted}A1, pp. 26, 27\par}\nopagebreak
+
+The 4.02\% improvement of GAIN\_\allowbreak{}SWITCH is exploratory. Among its individual inputs some improve, some worsen, and most retain the direct prediction. That comparison uses saved test predictions for 65,536 MIX rows. P95 is the mean of within-seed 95th percentiles of absolute error. Win or loss requires a change in absolute error larger than $10^{-7}$.
+
+The smooth generator has theoretical standardized noise MSE 0.07854. The spline's mean-function error was 0.00173, leaving much less room for correction than DIRECT\_\allowbreak{}ONE at 0.10815. The conditional mean was used only to score this diagnostic. Estimating prediction error against noisy observations does not verify recovery of the artificially injected offset itself.
+
+\subsection{Resolution choice and false-positive control}
+
+{\small\sffamily\color{Muted}A1, pp. 28, 29\par}\nopagebreak
+
+Frozen YOLOv8n proposals at 640$\times$256 and 960$\times$384 supplied the two resolutions. On the development side, 15 KITTI Tracking drives, 360 images and 68 extra candidates informed filter selection. On the evaluation side, FRESH36 contains 2,268 images and 8,828 labeled cars, of which 931 have ground-truth height below 25 pixels. OLD6 contains 144 Tracking images. The baseline GEO12 keeps its existing boxes and scores. The incumbent adds at most one box per permitted image under a 20\% higher-resolution frame budget.
+
+The acceptance model uses the native high-resolution confidence, low-resolution overlap and confidence and their joint feature, overlap with baseline anchors, and box width and height relative to the image. Ignored candidates are excluded from fitting. Standardization and logistic regression (C=0.25, maximum 500 iterations) are refitted leaving each development drive out in turn. Source selection maximizes TP-0.25FP among rules retaining at least 70\% of the incumbent's additional TP and additional small TP on development. The chosen probability threshold was 0.25. Additional boxes rank below the fixed baseline boxes. Comparison rules include native-score thresholds, agreement thresholds, joint rules and score-only reranking.
+
+At IoU 0.70 the incumbent added 49 TP, 195 FP and 23 small TP relative to GEO12. Filtering added 43 TP, 111 FP and 19 small TP. Thus it retained 87.76\% of additional TP and 82.61\% of additional small TP. The net change against the incumbent was -6 TP and -84 FP. At a false-positive cost c, the utility difference is 84c-6, and the break-even cost is 0.0714 TP equivalents per FP. At the specified cost 0.25 the gain is 15 TP equivalents over 2,268 images. Nine drives improved, two worsened and 25 tied. The raw p-value was 0.0181. The seven-test Holm p was 0.0905. OLD6 lost one TP and removed two FP. This secondary cohort did not reproduce the utility gain at that cost.
+
+A nested development-drive procedure estimated expected frame utility from low-resolution features. Candidate rankings were the weak-proposal score or a ridge value estimate at 50\%, 75\%, 90\% or 100\% of the original pass budget. The selected pre-screen reduced higher-resolution pass requests from 453 to 339, but small extra TP fell from 19 to 13 (68.42\% retained, below the 80\% development target). This is a replayed pass count from recorded proposals. The end-to-end latency of that pre-screen was not measured.
+
+\subsection{Remaining-life correction and censoring}
+
+{\small\sffamily\color{Muted}A1, pp. 31, 32\par}\nopagebreak
+
+Classic C-MAPSS uses the source-fitted FD002 model throughout the final transfer study. This is a different training regime from the within-subset models in v1.3. The base histogram booster has 110 iterations, at most 15 leaves, minimum leaf size 24, learning rate 0.06 and L2 penalty 2. Development uses 52 engines and four prefix fractions, 35\%, 55\%, 75\% and 90\%, under four-fold engine-grouped cross-validation. The fraction chooses an evaluation endpoint. The model only sees its available history.
+
+For each observation t, transform the predicted remaining life into a predicted failure cycle t + RUL(t). Compute a weighted mean over the most recent 45 available cycles, with weight $2^{-\mathrm{lag}/h}$ and h in (2,7,21). h=0 retains the current prediction. Subtract current age and clip remaining life at zero. Smoothing the failure date aligns past and current forecasts to the same target. Source validation selected h=2 and a clock weight of 1. BASE\_\allowbreak{}EWMA applies that half-life to the sensor model. SOURCE\_\allowbreak{}EWMA uses the source-selected sensor/clock mixture.
+
+At official FD004 endpoints, SOURCE\_\allowbreak{}EWMA improved MSE by 2.68\% against BASE (Holm p=1.0). BASE\_\allowbreak{}EWMA achieved RMSE 31.082, and the fixed half blend 31.036, both below the primary candidate's 31.276. Across official FD001-FD004 the sensor-only smoother improved all four point estimates. It worsened on randomly truncated completed PHM08 trajectories, where the base already performed well. The four official improvements are descriptive. They are not four independently confirmed tests.
+
+When development uses one random cutoff, the best half-life is 7. Four predefined life fractions select 2. Fixed administrative cycle cutoffs among surviving engines select 0. The minimax-relative-regret compromise selects 2. Evaluating the same engines at new fixed-cycle landmarks changes their weighting and age distribution. It does not create a new fleet. On the blind PHM08\_\allowbreak{}FINAL cohort the elapsed-time RMSE fell from 94.353 cycles raw to 26.454 aligned and 24.371 after smoothing. A countdown 1,000-age gives perfect elapsed consistency but has absolute RMSE 752.072 on labeled FD004 in the cited negative control.
+
+\subsection{Engine-disjoint evaluation on DS08c}
+
+{\small\sffamily\color{Muted}A1, pp. 33, 34\par}\nopagebreak
+
+N-CMAPSS DS08c yielded 358,327 development samples from 4,299,918 raw rows and 176,485 test samples from 2,117,819 rows using stride 12. Development used engines 1-6 and testing used engines 7-10. Data were aggregated by completed flight cycle. Each upstream HGB used 90 iterations, up to seven leaves, minimum leaf size 12, learning rate 0.065 and L2 penalty 5. OPS summarizes sensor and operating variables. AUG adds operating-condition-adjusted sensor residuals. A quadratic ridge operating model is fitted on the first five cycles of each training engine. Both use current cycle and changes from the initial cycle.
+
+The blended prediction is OPS + $\alpha$(AUG-OPS). Weighting each development engine equally, constrain the fitted weight $\alpha$ to the unit interval. Evaluate phase boundaries at the 20th, 40th, 60th and 80th percentiles of observed cycles using held-engine predictions. For a group with squared direction energy E and cross-product B between direction and target residual, the shrunk coefficient is clip[(B + $\lambda$ $\alpha_{\mathrm{global}}$)/(E+$\lambda$),0,1], with $\lambda$ equal to 0.25 times mean per-engine total direction energy. The selected boundary was cycle 22. The global $\alpha$ was 0.320. Early and late $\alpha$ were 0 and 0.542. These are observed-age phases. Physiological health was not supplied as a phase label.
+
+The 237 test cycles comprise 62, 62, 59 and 54 cycles, respectively. The reported RMSE is the square root of the mean of four engine-specific MSEs. PHASE\_\allowbreak{}SHRUNK won against OPS and DEV\_\allowbreak{}BLEND on engines 7-9. On engine 10 its MSE rose to 5.588 from 3.224 for OPS and 3.778 for the global blend. PHASE\_\allowbreak{}UNREG scored slightly better overall. The evidence supports phase weighting on this small cohort. It does not establish an added benefit of shrinkage.
+
+\subsection{Prefix policies and computation}
+
+{\small\sffamily\color{Muted}A1, p. 35\par}\nopagebreak
+
+Sixteen frozen prefix seeds 300-315 were evaluated under four symmetric/heteroscedastic and biased/unbiased environments. Source calibration used 4,096 new rows. Evaluation used 4,096 rows per condition. Five target scenarios crossed five budget ceilings and eight policies, producing 12,800 seed/environment/scenario/budget/arm score rows. In hidden-flip tests the label residual reverses around the frozen prefix while the routing observables remain available under the same input distribution.
+
+At the 20\% IID budget SHRINK\_\allowbreak{}DISAGREE reduced MSE from 0.171897 to 0.171825 (0.042\%, Holm p=1). At batch size 128 its median observed latency rose from 1.67 to 5.84 ms and its effective head evaluations from 25 to 50. A lower-cost disagreement approximation used 25 head evaluations but still paid for gating. Under hidden residual reversal, the uncorrected MSE was 0.178924 and the disagreement correction yielded 0.189248. A gate cannot infer a latent label reversal from unchanged inputs without additional information.
+
+Runtime used one seed, four environments and 40 randomized warm batches per method and environment, for 800 single-core timed batches. Accuracy estimates in the routing tables use all 16 seeds and a separate sample. Cached and actual conditional computations agreed within 2.23 $\times$ $10^{-16}$. The p95 measurements characterize this host and workload.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad training seed}
 
 Cross-fit the correction before computing the two moments. Tune the weight on development units and compare the frozen rule with direct residuals and smooth comparators on the same held-out units. Keep all frames of a drive together and report engine-level losses separately from image-level counts.
 
-\sub{Statistical considerations}
-
-Reusing one evaluation panel across training seeds creates two sources of uncertainty. A paired change on unit $i$ under fit $s$ can reflect a difficult unit, a favorable fit or their interaction. Consider the diagnostic crossed-effects model
-
-\mathline{D_{si}=\mu+A_s+B_i+E_{si},\qquad \operatorname{Var}(\bar D)=\frac{\sigma_A^2}{S}+\frac{\sigma_B^2}{N}+\frac{\sigma_E^2}{SN}.}
-
-The variance expression follows when the three centered effects are mutually independent and independent across their own indices. Each fit effect enters the grand mean with weight $1/S$, each unit effect with weight $1/N$ and each residual with weight $1/(SN)$. New fits reduce the first component while leaving the second unchanged.
-
-This model applies directly to additive differences. For nonlinear metrics, rebuild each metric after resampling the units and use identical unit draws across fits. Report the distribution across fits separately. With only a few seeds, fitting all variance components can itself be unstable. A leave-one-fit-out comparison measures leverage without assuming normal seed effects.
-
 \sub{Replication materials}
 
 To replicate the comparisons, recover the original splits, model identifiers, correction bounds and seed-level losses from the associated archives. The numerical checks above use the archived tables.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{idg-selective-correction}
 
-{\small\sffamily\color{Muted}The numerical results come from the cited IDG report. The linked revision documents the scope of the repository.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/idg-selective-correction/blob/4ae9ee94d21a9df9afa6666e6f208d25fdbae436/README.md}{Project documentation}}
 
-\entry{A1}{Jinwoo Bae. Directional residual correction for gradient boosting. IDG comprehensive technical report, audited English edition, 20 November 2026, sections 1 to 3 and 9 to 12. Primary numerical source.}
+
+
+\entry{A1}{Jinwoo Bae. \emph{IDG. Directional residual correction for gradient boosting}. Author archive. Page references identify the material adapted in the experimental account.}
 
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Boosting [M1] supplies a model family for the residual comparison. Selection effects [M2] matter for the exploratory switch. The PHT study [M3] concerns the health-time representation in the separate prognostics application.
 
+
+
+\textsf{\color{Teal}[S1]} Gradient boosting motivates fitting residuals. Restricting the direction and learning a gate introduce separate estimation problems.
+
+\textsf{\color{Teal}[S2]} Multiple task comparisons require a specified testing family before adjusted evidence can be interpreted.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://arxiv.org/abs/1706.09516}{Liudmila Prokhorenkova et al. (2017). CatBoost: unbiased boosting with categorical features. arXiv 1706.09516.}}
 
@@ -184,9 +386,17 @@ Boosting [M1] supplies a model family for the residual comparison. Selection eff
 
 \entry{M4}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1214/aos/1013203450}{Jerome H. Friedman (2001). Greedy function approximation. A gradient boosting machine. Annals of Statistics 29, 1189-1232.}}
+
+\entry{S2}{\href{https://www.jstor.org/stable/4615733}{Sture Holm (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics 6, 65-70.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/idg-selective-correction}{ReviveCoding / idg-selective-correction}\par}
 
