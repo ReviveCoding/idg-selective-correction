@@ -85,19 +85,19 @@ Direct correction and bounded blends & Squared error under matched movement & Ar
 
 \subsection{Conditional projection}
 
-For decision information $\mathcal F$ and a proposed direction $d$, let $A=E[d^2\mid\mathcal F]$ and $B=E[d(y-v)\mid\mathcal F]$. Suppose the residual and direction have finite second moments and the action strength $t$ is chosen in the unit interval using $\mathcal F$. Completing the square gives
+For decision information $\mathcal F$ and a proposed direction $d$, let $Q=E[d^2\mid\mathcal F]$ and $C=E[d(y-v)\mid\mathcal F]$. Suppose the residual and direction have finite second moments and the action strength $t$ is chosen in the unit interval using $\mathcal F$. Completing the square gives
 
-\mathline{E[G(t)\mid\mathcal F]=2Bt-At^2={B^2\over A}-A(t-B/A)^2\quad(A>0).}
+\mathline{E[G(t)\mid\mathcal F]=2Ct-Qt^2={C^2\over Q}-Q(t-C/Q)^2\quad(Q>0).}
 
-The best feasible step is the projection of $B/A$ onto $[0,1]$. If $A=0$, the direction is zero almost surely in that stratum and all strengths tie. When $B\leq0$ the preferred response is abstention. When $B\geq A$ the unconstrained solution is at least one and the full move is optimal among feasible choices.
+The best feasible step is the projection of $C/Q$ onto $[0,1]$. If $Q=0$, the direction is zero almost surely in that stratum and all strengths tie. When $C\leq0$ the preferred response is abstention. When $C\geq Q$ the unconstrained solution is at least one and the full move is optimal among feasible choices.
 
 \subsection{Penalizing departures from a pooled step}
 
 For a new drive or short engine prefix a group-specific ratio can have a small denominator. Let $t_0$ be fitted on pooled development data and subtract $\lambda(t-t_0)^2$ from the estimated gain. Differentiating and imposing the box yields
 
-\mathline{\hat t=\operatorname{clip}_{[0,1]}\left({\hat B+\lambda t_0\over\hat A+\lambda}\right),\qquad\lambda>0.}
+\mathline{\hat t=\operatorname{clip}_{[0,1]}\left({\hat C+\lambda t_0\over\hat Q+\lambda}\right),\qquad\lambda>0.}
 
-The interior expression is a weighted average of the local and pooled steps when $\hat A>0$. If the observed moves vanish, the empirical cross-product also vanishes and the result is $t_0$. Shrinkage avoids dividing by near-zero energy. It cannot remove bias from estimating the direction on the same target used to evaluate it.
+The interior expression is a weighted average of the local and pooled steps when $\hat Q>0$. If the observed moves vanish, the empirical cross-product also vanishes and the result is $t_0$. Shrinkage avoids dividing by near-zero energy. It cannot remove bias from estimating the direction on the same target used to evaluate it.
 
 \subsection{Several correlated proposals}
 
@@ -206,7 +206,7 @@ E4 combined variance, follower response and terminal correctability. All 8,620 u
 
 The main study paired 16 seeds across four environments. Its 17 prespecified comparisons covered variance calibration (V), follower work (K), terminal correction (C), multistage trees (T), budget allocation (B), engine RUL (R) and vehicle localization (L). Five comparisons favored the proposal after Holm adjustment, three favored the reference and nine remained unresolved. A fresh interval study had its own two-test family.
 
-For a proposed move $\delta$ from prediction v, realized squared-error reduction equals 2$\delta$(y-v)-$\delta^2$. Training a gain model on independent labels estimates which moves are worth making. At a common 20\% budget, GAIN20 achieved MSE 0.171571 against RANDOM20 at 0.175312, a 2.13\% reduction. The same principle improved drive-average matched-box IoU from 0.77163 to 0.78098. The loss and aggregation units differ between the two tasks.
+For a proposed move $\delta$ from prediction v, realized squared-error reduction equals $2\delta(y-v)-\delta^2$. Training a gain model on independent labels estimates which moves are worth making. At a common 20\% budget, GAIN20 achieved MSE 0.171571 against RANDOM20 at 0.175312, a 2.13\% reduction. The same principle improved drive-average matched-box IoU from 0.77163 to 0.78098. The loss and aggregation units differ between the two tasks.
 
 A scale adjustment reduced variance-target MSE by 36.16\% compared with the uncalibrated XQV reader. Conditional path shuffling offered little evidence that the movement of a particular sample identified its own noise. An input spline fit the variance target better but produced unstable normalized intervals at small estimated scales. On fresh seeds a scale floor reduced interval score by 85.72\% against that unstable reference.
 
@@ -220,19 +220,19 @@ C-MAPSS used engine-disjoint base, correction and selection partitions of 55\%, 
 
 A base prediction of zero and a proposed +1 move increase expected squared error from 9 to 10 when the outcome is $\pm$3 with equal probability. If the outcome is always 2, the same move reduces error from 4 to 1. The design learns conditional gain from observable features and retains a zero-action option.
 
-For residual r and candidate $\delta$ the gain at strength t is 2t$\delta$r-$t^2$ $\delta^2$. Given available features, the optimal strength in the unit interval clips E[$\delta$r]/E[$\delta^2$] where the denominator is positive. With r=1 and $\delta$=3, t=1/3 eliminates error. The full action overshoots. Near-zero correction energy makes estimated ratios unstable.
+For residual r and candidate $\delta$ the gain at strength t is $2t\delta r-t^2\delta^2$. Given available features, the optimal strength in the unit interval clips $E[\delta r]/E[\delta^2]$ where the denominator is positive. With r=1 and $\delta$=3, t=1/3 eliminates error. The full action overshoots. Near-zero correction energy makes estimated ratios unstable.
 
 Many upward and downward moves have the same difference. An apparent ordering advantage can come from asymmetric role loss, net movement limits or expert count. Preserve net range, permute intermediate movement within base-score strata, and compare signed and parallel controls.
 
-At budget 4, actions of cost/gain (3,5), (2,3), (2,3) defeat a greedy gain/cost rule: the two smaller actions yield 6. Count scoring and feature acquisition as well as accepted actions.
+At budget 4, actions of cost/gain (3,5), (2,3), (2,3) defeat a greedy gain/cost rule. The two smaller actions yield 6. Count scoring and feature acquisition as well as accepted actions.
 
 Coverage of 94\% on 80\% of examples and 74\% on the routed 20\% gives 90\% overall. Pooled coverage conceals undercoverage among the examples receiving extra work. Reselecting the highest-scoring rows in a batch can couple their decisions.
 
-If $\delta$=X for X in (-1,+1) and r=X, full correction gains 1. When r=-X it loses 3 with the same observable inputs. A feature-only drift screen can miss the change.
+If $\delta=X$ for $X\in\{-1,+1\}$ and $r=X$, full correction gains 1. When $r=-X$ it loses 3 with the same observable inputs. A feature-only drift screen can miss the change.
 
 With audit probability 0.1, predicted gain 0.02 and observed gain 0.04, the augmented estimate is 0.22 when audited and 0.02 otherwise. Its expectation is 0.04. Low support inflates variance. A group with zero audit probability has no outcome information.
 
-With equal costs, additive gains and simultaneous per-action error at most $\epsilon$, the top-k policy has total regret at most 2$k\epsilon$. A nominal 0.002 margin between actions each uncertain by 0.004 can reverse.
+With equal costs, additive gains and simultaneous per-action error at most $\epsilon$, the top-k policy has total regret at most $2k\epsilon$. A nominal 0.002 margin between actions each uncertain by 0.004 can reverse.
 
 \subsection{Routing and measurement in the intermediate experiments}
 
@@ -272,7 +272,7 @@ On a separate DS08c benchmark the upstream RAW, OPS, POLY, BIN and AUG models co
 
 The protocol locked seven contrasts before scoring this release, after v1.6 aggregates had been inspected. D1 and D2 compare the same candidate on the same 16 new independently fitted seeds. D3 uses the conventional model chosen on source validation. The seven-test family also includes one KITTI utility test, two FD004 tests and one routing test. Sign-flip tests enumerated all 65,536 assignments for 16 seeds and sampled 32,767 for drives or engines. Intervals are individual percentile intervals from 5,000 paired cluster bootstrap draws. For pooled KITTI utility, the denominator in each resample is the number of images in the resampled drives.
 
-On each seed, the training data for the base GBRT contain 2,048 rows. Direction models use four additional disjoint sets of 2,048 MIX rows for inner updates, outer updates, checkpoint selection and gate training. The held-out target is standardized using the base-training mean and standard deviation. The spatial bias is $\pm$0.5 tanh(3$x_1$). The constant bias has magnitude 0.5$\surd$(1-tanh(3)/3), chosen to match its root-mean-square magnitude. MIX weights no shift, positive spatial, negative spatial, positive constant and negative constant equally. NEG\_\allowbreak{}HEAVY weights them 0.12, 0.06, 0.62, 0.05 and 0.15, respectively. Profile identity is withheld from the gate.
+On each seed, the training data for the base GBRT contain 2,048 rows. Direction models use four additional disjoint sets of 2,048 MIX rows for inner updates, outer updates, checkpoint selection and gate training. The held-out target is standardized using the base-training mean and standard deviation. The spatial bias is $\pm0.5\tanh(3x_1)$. The constant bias has magnitude $0.5\sqrt{1-\tanh(3)/3}$, chosen to match its root-mean-square magnitude. MIX weights no shift, positive spatial, negative spatial, positive constant and negative constant equally. NEG\_\allowbreak{}HEAVY weights them 0.12, 0.06, 0.62, 0.05 and 0.15, respectively. Profile identity is withheld from the gate.
 
 The direct network accepts the eight features plus q through two hidden layers of width 48 and clips its residual to [-1,1]. SIGNED and DIRECT\_\allowbreak{}PARALLEL allow each stage to move in [-0.5,0.5]. UP\_\allowbreak{}DOWN and DOWN\_\allowbreak{}UP constrain each magnitude to and reverse the order. UP\_\allowbreak{}NO\_\allowbreak{}ROLE removes the asymmetric loss terms. UP\_\allowbreak{}SHUFFLE permutes the first-stage movement within base-score quartiles before using it as evidence for the second stage. The direct arm also incurs a squared-movement penalty. Training uses batches of 64, 400 outer steps, three inner updates per outer step and validation checkpoints every 50 outer steps.
 
@@ -308,7 +308,7 @@ A nested development-drive procedure estimated expected frame utility from low-r
 
 Classic C-MAPSS uses the source-fitted FD002 model throughout the final transfer study. This is a different training regime from the within-subset models in v1.3. The base histogram booster has 110 iterations, at most 15 leaves, minimum leaf size 24, learning rate 0.06 and L2 penalty 2. Development uses 52 engines and four prefix fractions, 35\%, 55\%, 75\% and 90\%, under four-fold engine-grouped cross-validation. The fraction chooses an evaluation endpoint. The model only sees its available history.
 
-For each observation t, transform the predicted remaining life into a predicted failure cycle t + RUL(t). Compute a weighted mean over the most recent 45 available cycles, with weight $2^{-\mathrm{lag}/h}$ and h in (2,7,21). h=0 retains the current prediction. Subtract current age and clip remaining life at zero. Smoothing the failure date aligns past and current forecasts to the same target. Source validation selected h=2 and a clock weight of 1. BASE\_\allowbreak{}EWMA applies that half-life to the sensor model. SOURCE\_\allowbreak{}EWMA uses the source-selected sensor/clock mixture.
+For each observation t, transform the predicted remaining life into a predicted failure cycle t + RUL(t). Compute a weighted mean over the most recent 45 available cycles, with weight $2^{-\mathrm{lag}/h}$ and $h\in\{2,7,21\}$. The setting $h=0$ retains the current prediction. Subtract current age and clip remaining life at zero. Smoothing the failure date aligns past and current forecasts to the same target. Source validation selected h=2 and a clock weight of 1. BASE\_\allowbreak{}EWMA applies that half-life to the sensor model. SOURCE\_\allowbreak{}EWMA uses the source-selected sensor/clock mixture.
 
 At official FD004 endpoints, SOURCE\_\allowbreak{}EWMA improved MSE by 2.68\% against BASE (Holm p=1.0). BASE\_\allowbreak{}EWMA achieved RMSE 31.082, and the fixed half blend 31.036, both below the primary candidate's 31.276. Across official FD001-FD004 the sensor-only smoother improved all four point estimates. It worsened on randomly truncated completed PHM08 trajectories, where the base already performed well. The four official improvements are descriptive. They are not four independently confirmed tests.
 
@@ -320,7 +320,7 @@ When development uses one random cutoff, the best half-life is 7. Four predefine
 
 N-CMAPSS DS08c yielded 358,327 development samples from 4,299,918 raw rows and 176,485 test samples from 2,117,819 rows using stride 12. Development used engines 1-6 and testing used engines 7-10. Data were aggregated by completed flight cycle. Each upstream HGB used 90 iterations, up to seven leaves, minimum leaf size 12, learning rate 0.065 and L2 penalty 5. OPS summarizes sensor and operating variables. AUG adds operating-condition-adjusted sensor residuals. A quadratic ridge operating model is fitted on the first five cycles of each training engine. Both use current cycle and changes from the initial cycle.
 
-The blended prediction is OPS + $\alpha$(AUG-OPS). Weighting each development engine equally, constrain the fitted weight $\alpha$ to the unit interval. Evaluate phase boundaries at the 20th, 40th, 60th and 80th percentiles of observed cycles using held-engine predictions. For a group with squared direction energy E and cross-product B between direction and target residual, the shrunk coefficient is clip[(B + $\lambda$ $\alpha_{\mathrm{global}}$)/(E+$\lambda$),0,1], with $\lambda$ equal to 0.25 times mean per-engine total direction energy. The selected boundary was cycle 22. The global $\alpha$ was 0.320. Early and late $\alpha$ were 0 and 0.542. These are observed-age phases. Physiological health was not supplied as a phase label.
+The blended prediction is OPS + $\alpha$(AUG-OPS). Weighting each development engine equally, constrain the fitted weight $\alpha$ to the unit interval. Evaluate phase boundaries at the 20th, 40th, 60th and 80th percentiles of observed cycles using held-engine predictions. For a group with squared direction energy E and cross-product B between direction and target residual, the shrunk coefficient is $\operatorname{clip}_{[0,1]}((B+\lambda\alpha_{\rm global})/(E+\lambda))$, with $\lambda$ equal to 0.25 times mean per-engine total direction energy. The selected boundary was cycle 22. The global $\alpha$ was 0.320. Early and late $\alpha$ were 0 and 0.542. These are observed-age phases. Physiological health was not supplied as a phase label.
 
 The 237 test cycles comprise 62, 62, 59 and 54 cycles, respectively. The reported RMSE is the square root of the mean of four engine-specific MSEs. PHASE\_\allowbreak{}SHRUNK won against OPS and DEV\_\allowbreak{}BLEND on engines 7-9. On engine 10 its MSE rose to 5.588 from 3.224 for OPS and 3.778 for the global blend. PHASE\_\allowbreak{}UNREG scored slightly better overall. The evidence supports phase weighting on this small cohort. It does not establish an added benefit of shrinkage.
 
