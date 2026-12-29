@@ -1,0 +1,10 @@
+{
+  "post_filter": "PROB_25",
+  "selected": "RIDGE_75",
+  "development_feasible": [
+    "UNCERT_100",
+    "RIDGE_75",
+    "RIDGE_90",
+    "RIDGE_100"
+  ]
+}

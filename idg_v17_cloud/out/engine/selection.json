@@ -1,0 +1,20 @@
+{
+  "half_life": 2,
+  "cv_mean_mse": {
+    "0": 549.3380294801996,
+    "2": 545.224650534469,
+    "7": 597.8116333717078,
+    "21": 669.5982932109927
+  },
+  "source_units": 52,
+  "source_observations": 208,
+  "source_only": true,
+  "source_alpha": 1.0,
+  "instant_alpha": 1.0,
+  "age_cut": 127.0,
+  "age_weights": [
+    1.0,
+    1.0
+  ],
+  "robust_weight": 1.0
+}

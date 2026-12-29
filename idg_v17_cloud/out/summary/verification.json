@@ -1,0 +1,19 @@
+{
+  "primary_tests": 7,
+  "new_direction_model_seeds": 16,
+  "frozen_direction_model_seeds": 16,
+  "direction_score_rows": 2688,
+  "routing_score_rows": 12800,
+  "kitti_captured_images_fresh": 2268,
+  "kitti_fresh_physical_drives": 36,
+  "fd004_official_engines": 248,
+  "nc_test_units": 4,
+  "randomized_latency_batches": 800,
+  "holm_significant": [
+    "D1",
+    "D2"
+  ],
+  "primary_csv_sha256": "c55cdbeb3f7a6e3b936cdf66a5910bc1ecf01aa3d11697d4824e6f6786df05f1",
+  "original_v16_reverified": true,
+  "prediction_level_effect_checks_all_passed": true
+}

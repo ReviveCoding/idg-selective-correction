@@ -2,7 +2,7 @@
 
 Technical report · idg-selective-correction
 
-A residual model can predict the right direction and still make an estimate worse. The IDG studies examine how much to move a prediction, when to retain its original value and how the comparator changes the conclusion. This account follows the audited English research report of 20 November 2026. The implementation and underlying experiment archives are outside this checkout.
+A residual model can predict the right direction and still make an estimate worse. The IDG studies examine how much to move a prediction, when to retain its original value and how the comparator changes the conclusion. This account follows the audited English research report of 20 November 2026. The [reproduction guide](REPRODUCE.md) maps the implementation and saved evidence to each comparison.
 
 ## Why direction alone is insufficient
 
@@ -33,7 +33,7 @@ In N-CMAPSS DS08c, engine-balanced RMSE was 4.461 for age-phase weighting versus
 
 ## Audit basis
 
-Jinwoo Bae, “Directional residual correction for gradient boosting,” IDG audited English edition, 20 November 2026, sections 1–3 and 9–12. The report separates prespecified contrasts from post-selection diagnostics. To replicate the comparisons, recover the original splits, model identifiers, correction bounds and seed-level losses from the associated archives. The numerical checks above use the archived tables.
+Jinwoo Bae, “Directional residual correction for gradient boosting,” IDG audited English edition, 20 November 2026, sections 1–3 and 9–12. The report separates prespecified contrasts from post-selection diagnostics. The [design file](idg_v17_cloud/protocol.json) records the comparisons, seeds and evaluation units. The [primary table](idg_v17_cloud/out/summary/primary.csv) and [diagnostic tables](idg_v17_cloud/out/diagnostics) report them separately.
 
 ## Source record
 

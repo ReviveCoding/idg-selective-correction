@@ -1,0 +1,1060 @@
+{
+  "schema_version": "IDG-EXEC-DESIGN-1.1",
+  "status": "DESIGN_ONLY",
+  "execution_enabled": false,
+  "parent_plan": {
+    "path": "reference/APPROVED_PARENT_PLAN_20261119.txt",
+    "sha256": "d5238b6c4c69f51e10c2436af8f25c359e804d7bdfab421fcf4a2310a869e0b2",
+    "change_policy": "preserve_parent_and_legacy_contracts"
+  },
+  "runtime_bindings": {
+    "implementation_source_commit": null,
+    "dependency_lock_digest": null,
+    "hardware_profile_digest": null,
+    "gradient_and_trainer_validation_digest": null,
+    "legacy_adapter_equivalence_digest": null,
+    "observed_duration_seconds": null,
+    "speedup": null
+  },
+  "data": {
+    "x_dim": 8,
+    "x_distribution": "independent Uniform[-1,1]",
+    "latent_function": "2*x1 + sin(pi*x2) + 0.5*x3^2 + 0.5*x4*x5",
+    "noise": "z independent Normal(0,1)",
+    "worlds": {
+      "SYM": {
+        "observation": "f(x) + 0.4*z"
+      },
+      "HET": {
+        "observation": "f(x) + (0.15 + 0.75*sigmoid(3*x1))*z"
+      }
+    },
+    "environments": {
+      "SYN_SYM": {
+        "world": "SYM",
+        "q_transform": "identity"
+      },
+      "SYN_HET": {
+        "world": "HET",
+        "q_transform": "identity"
+      },
+      "SYN_BIAS": {
+        "world": "SYM",
+        "q_transform": "qbase_std + 0.5*tanh(3*x1)"
+      }
+    },
+    "roles": {
+      "A_base": 2048,
+      "A_inner": 2048,
+      "B_outer": 1024,
+      "SELECT": 1024,
+      "C_fit": 768,
+      "C_select": 256,
+      "DEV_EVAL": 2048,
+      "FINAL_TEST": 4096,
+      "CAL_RESERVED": 1024
+    },
+    "samples_per_world": 14336,
+    "normalization": {
+      "fit_role": "A_base",
+      "y": "(y - population_mean(A_base.y))/population_sd(A_base.y)",
+      "sd_ddof": 0,
+      "x": "none",
+      "zero_scale": "contract_error"
+    },
+    "generation_precision": "float64",
+    "rng_algorithm": "NumPy Generator PCG64; installed version pinned at runtime",
+    "seed_derivation": "int.from_bytes(sha256(canonical_json([seed_namespace,data_seed,world,role])).digest()[:8], 'big')",
+    "forbidden_inference_features": [
+      "y",
+      "true_residual",
+      "latent_function",
+      "true_noise_scale"
+    ],
+    "bias_shares_xy_and_base_with_sym": true,
+    "calibration_enabled_in_mean_core": false
+  },
+  "replicates": {
+    "DEV": [
+      {
+        "data_seed": 1701,
+        "model_seed": 17
+      }
+    ],
+    "CONFIRM": [
+      {
+        "data_seed": 11001,
+        "model_seed": 101
+      },
+      {
+        "data_seed": 21001,
+        "model_seed": 211
+      },
+      {
+        "data_seed": 31001,
+        "model_seed": 307
+      },
+      {
+        "data_seed": 41001,
+        "model_seed": 401
+      },
+      {
+        "data_seed": 51001,
+        "model_seed": 503
+      }
+    ]
+  },
+  "base": {
+    "backend": "sklearn.ensemble.GradientBoostingRegressor",
+    "loss": "squared_error",
+    "n_estimators": 64,
+    "max_depth": 2,
+    "min_samples_leaf": 16,
+    "learning_rate": 0.05,
+    "subsample": 1.0,
+    "max_features": null,
+    "n_iter_no_change": null,
+    "fit_role": "A_base",
+    "random_state_derivation": "uint64 SHA256 canonical [seed_namespace,model_seed,world,'base']; effective sklearn random_state = uint64 % 2**32",
+    "parameter_binding": {
+      "omit_explicit_criterion": true,
+      "use_pinned_estimator_default": true,
+      "record_resolved_estimator_params": true,
+      "reason": "Current official 1.9.1 documentation deprecates criterion as having no effect; do not upgrade an existing environment."
+    },
+    "random_state_normalization": "uint64_hash_mod_2**32_for_sklearn_random_state",
+    "seed_contract_history": "Exact numeric base seed mapping first specified in v1.1; no previous fitted base artifact exists; original data-role seed payloads unchanged."
+  },
+  "prediction": {
+    "input_dimension": 9,
+    "I_input": "[x1..x8,q_previous_std]",
+    "D_input": "[x1..x8,U_std]",
+    "C_input": "[x1..x8,qT_std]",
+    "pair": "U=q_previous+u; V=U-d",
+    "I_bounds": [
+      0.0,
+      1.0
+    ],
+    "D_bounds": [
+      0.0,
+      1.0
+    ],
+    "constraint_d_le_u": false,
+    "terminal_C_calls": 1,
+    "training_targets_in_forward": false,
+    "features": {
+      "I": [
+        "x",
+        "q_previous"
+      ],
+      "D": [
+        "x",
+        "U"
+      ],
+      "C": [
+        "x",
+        "qT"
+      ]
+    },
+    "policy_returns": {
+      "I": "u",
+      "D": "d",
+      "C": "c"
+    },
+    "action_aliases": {
+      "directional": {
+        "I_action": "u",
+        "D_action": "d"
+      },
+      "signed": {
+        "I_action": "s1",
+        "D_action": "s2"
+      }
+    }
+  },
+  "objectives": {
+    "task": "mean((prediction-y_std)^2)",
+    "asymmetric_square": "tau*max(y_std-prediction,0)^2+(1-tau)*max(prediction-y_std,0)^2",
+    "tau_I": 0.8,
+    "tau_D": 0.2,
+    "alpha": 0.1,
+    "beta": 0.1,
+    "mu_I": 0.01,
+    "mu_D": 0.01,
+    "Omega_I": "0.5*mu_I*mean(u^2)",
+    "Omega_D": "0.5*mu_D*mean(d^2)",
+    "J_I": "R(V)+alpha*RI(U)+Omega_I",
+    "J_D": "R(V)+beta*RD(V)+Omega_D",
+    "Phi": "R(V)+alpha*RI(U)+beta*RD(V)+Omega_I+Omega_D",
+    "reference_role_weights": [
+      0.0,
+      0.0
+    ],
+    "reference_mu_each": 0.01,
+    "terms": {
+      "task_V": {
+        "kind": "mse",
+        "prediction": "V",
+        "target": "y_std"
+      },
+      "task_U": {
+        "kind": "mse",
+        "prediction": "U",
+        "target": "y_std"
+      },
+      "role_I": {
+        "kind": "asymmetric_square",
+        "prediction": "U",
+        "target": "y_std",
+        "tau_ref": "tau_I"
+      },
+      "role_D": {
+        "kind": "asymmetric_square",
+        "prediction": "V",
+        "target": "y_std",
+        "tau_ref": "tau_D"
+      },
+      "reg_I": {
+        "kind": "quadratic_action",
+        "action": "I_action",
+        "mu_ref": "mu_I",
+        "factor": 0.5
+      },
+      "reg_D": {
+        "kind": "quadratic_action",
+        "action": "D_action",
+        "mu_ref": "mu_D",
+        "factor": 0.5
+      },
+      "ref_reg_I": {
+        "kind": "quadratic_action",
+        "action": "I_action",
+        "mu_ref": "reference_mu_each",
+        "factor": 0.5
+      },
+      "ref_reg_D": {
+        "kind": "quadratic_action",
+        "action": "D_action",
+        "mu_ref": "reference_mu_each",
+        "factor": 0.5
+      }
+    },
+    "definitions": {
+      "J_I": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "role_I",
+          "weight_ref": "alpha"
+        },
+        {
+          "term": "reg_I",
+          "weight": 1.0
+        }
+      ],
+      "J_D": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "role_D",
+          "weight_ref": "beta"
+        },
+        {
+          "term": "reg_D",
+          "weight": 1.0
+        }
+      ],
+      "Phi": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "role_I",
+          "weight_ref": "alpha"
+        },
+        {
+          "term": "role_D",
+          "weight_ref": "beta"
+        },
+        {
+          "term": "reg_I",
+          "weight": 1.0
+        },
+        {
+          "term": "reg_D",
+          "weight": 1.0
+        }
+      ],
+      "DIR_TASK_I": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "reg_I",
+          "weight": 1.0
+        }
+      ],
+      "DIR_TASK_D": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "reg_D",
+          "weight": 1.0
+        }
+      ],
+      "REF_I": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "ref_reg_I",
+          "weight": 1.0
+        }
+      ],
+      "REF_D": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "ref_reg_D",
+          "weight": 1.0
+        }
+      ],
+      "TREE_PROPOSAL": [
+        {
+          "term": "role_I",
+          "weight_ref": "alpha"
+        },
+        {
+          "term": "reg_I",
+          "weight": 1.0
+        }
+      ],
+      "TREE_REF_FIRST": [
+        {
+          "term": "task_U",
+          "weight": 1.0
+        },
+        {
+          "term": "ref_reg_I",
+          "weight": 1.0
+        }
+      ],
+      "TREE_REF_SECOND": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        },
+        {
+          "term": "ref_reg_D",
+          "weight": 1.0
+        }
+      ],
+      "TASK_ONLY": [
+        {
+          "term": "task_V",
+          "weight": 1.0
+        }
+      ]
+    },
+    "evaluation_source": "typed_terms_and_definitions",
+    "formula_strings": "generated_display_only; never evaluated as code",
+    "effective_D_reporting": {
+      "derive_from": [
+        "tau_D",
+        "beta",
+        "mu_D",
+        "neural.lr_D"
+      ],
+      "underprediction_weight": "1 + beta*tau_D",
+      "overprediction_weight": "1 + beta*(1-tau_D)",
+      "effective_tau": "(1 + beta*tau_D)/(2 + beta)",
+      "over_under_ratio": "(1 + beta*(1-tau_D))/(1 + beta*tau_D)",
+      "whole_objective_scale": "1 + beta/2",
+      "normalized_mu": "mu_D/(1 + beta/2)",
+      "normalized_lr_for_identical_SGD": "neural.lr_D*(1 + beta/2)",
+      "interpretation": "D prediction terms only; I role uses U while task uses V; movement/caps constrain the final optimizer; numeric values are compiler-derived, never independently configured"
+    }
+  },
+  "neural": {
+    "hidden_widths": [
+      32,
+      32
+    ],
+    "hidden_activation": "tanh",
+    "dropout": 0.0,
+    "batch_norm": false,
+    "precision": "float32",
+    "directional_decoder": "clip(raw,0,1)",
+    "reference_decoder": "clip(raw,-1,1)",
+    "reference_states": "U=q+s1; V=U-s2; both s1 and s2 signed",
+    "initialization": {
+      "hidden": "installed PyTorch Linear default; deterministic shared initialization group",
+      "output_weight": "Uniform[-0.001,0.001]",
+      "output_bias": 0.1,
+      "initial_raw_bound": [
+        0.068,
+        0.132
+      ],
+      "arm_id_in_seed": false,
+      "shared_mutable_state": false
+    },
+    "warmup_steps": 0,
+    "optimizer": "functional_SGD",
+    "momentum": 0.0,
+    "lr_I": 0.01,
+    "lr_D": 0.01,
+    "batch_size": 128,
+    "outer_steps": 400,
+    "K": 3,
+    "inner_role": "A_inner",
+    "outer_role": "B_outer",
+    "checkpoint_role": "SELECT",
+    "checkpoint_steps": [
+      50,
+      100,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400
+    ],
+    "checkpoint_metric": "task_MSE",
+    "checkpoint_tie_break": "earlier_step",
+    "early_stopping": false,
+    "follower_commit_per_outer_step": 1,
+    "methods": {
+      "N_REF_MATCH": {
+        "leader_objective": "R(V)+0.5*0.01*mean(s1^2)",
+        "follower_objective": "R(V)+0.5*0.01*mean(s2^2)",
+        "response_mode": "stop_parameter_response",
+        "direction": "signed",
+        "direct_U_input_gradient_preserved": true,
+        "leader_definition": "REF_I",
+        "follower_definition": "REF_D"
+      },
+      "N_TEAM": {
+        "leader_objective": "Phi",
+        "follower_objective": "Phi",
+        "response_mode": "stop_parameter_response",
+        "direction": "directional",
+        "direct_U_input_gradient_preserved": true,
+        "leader_definition": "Phi",
+        "follower_definition": "Phi"
+      },
+      "N_ALT": {
+        "leader_objective": "J_I",
+        "follower_objective": "J_D",
+        "response_mode": "stop_parameter_response",
+        "direction": "directional",
+        "direct_U_input_gradient_preserved": true,
+        "leader_definition": "J_I",
+        "follower_definition": "J_D"
+      },
+      "N_STACK": {
+        "leader_objective": "J_I",
+        "follower_objective": "J_D",
+        "response_mode": "differentiate_K_step_parameter_response",
+        "direction": "directional",
+        "direct_U_input_gradient_preserved": true,
+        "leader_definition": "J_I",
+        "follower_definition": "J_D"
+      }
+    },
+    "minibatch_sampling": {
+      "policy": "independent role stream; shuffle without replacement at each epoch; consume contiguous full batches; reshuffle at exhaustion",
+      "drop_last": false,
+      "stream_seed_fields": [
+        "seed_namespace",
+        "data_seed",
+        "model_seed",
+        "world",
+        "neural",
+        "pair_index",
+        "role"
+      ],
+      "excluded_fields": [
+        "arm_id",
+        "environment_q_transform"
+      ],
+      "inner_batches_per_outer": 3,
+      "outer_batches_per_outer": 1,
+      "private_cursor_per_trajectory": true
+    }
+  },
+  "tree": {
+    "backend": "custom_projected_stagewise_booster",
+    "partition_learner": "sklearn.tree.DecisionTreeRegressor",
+    "partition_criterion": "squared_error",
+    "trees_per_action": 32,
+    "max_depth": 2,
+    "min_samples_leaf": 32,
+    "learning_rate": 0.1,
+    "leaf_step_grid": [
+      -1.0,
+      -0.875,
+      -0.75,
+      -0.625,
+      -0.5,
+      -0.375,
+      -0.25,
+      -0.125,
+      0.0,
+      0.125,
+      0.25,
+      0.375,
+      0.5,
+      0.625,
+      0.75,
+      0.875,
+      1.0
+    ],
+    "leaf_step_units": "raw normalized action increment before multiplying learning_rate",
+    "leaf_objective_precision": "float64",
+    "leaf_acceptance": "accept only if new_mean < old_mean - 1e-12; otherwise keep zero_step",
+    "tie_tolerance": 1e-12,
+    "leaf_tie_break": "zero_step_then_smallest_absolute_increment_then_numeric_order",
+    "proposal_objective": "alpha*RI(U)+Omega_I",
+    "proposal_role": "A_inner",
+    "I_candidate_scales": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "candidate_follower_objective": "J_D",
+    "candidate_follower_fit_role": "A_inner",
+    "candidate_selection_role": "B_outer",
+    "candidate_tie_break": "smallest_scale_then_fixed_order",
+    "fixed_follower_candidate_index": 0,
+    "deployed_follower": "D_j corresponding to selected I candidate for every selector",
+    "methods": {
+      "T_REF_MATCH": {
+        "type": "two_sequential_signed_action_fits",
+        "first_objective": "R(q+s1)+0.5*0.01*mean(s1^2)",
+        "second_objective": "R(U-s2)+0.5*0.01*mean(s2^2)",
+        "fit_role": "A_inner",
+        "bounds_each": [
+          -1.0,
+          1.0
+        ],
+        "first_definition": "TREE_REF_FIRST",
+        "second_definition": "TREE_REF_SECOND"
+      },
+      "T_PAIR_SYN": {
+        "type": "selector",
+        "score": "R(V_j)",
+        "score_follower": "D_j",
+        "legacy_alias": false
+      },
+      "T_TEAM": {
+        "type": "selector",
+        "score": "Phi(theta_j,D_j)",
+        "score_follower": "D_j"
+      },
+      "T_ALT": {
+        "type": "selector",
+        "score": "J_I(theta_j,D_0)",
+        "score_follower": "D_0_on_actual_U_j"
+      },
+      "T_STACK": {
+        "type": "selector",
+        "score": "J_I(theta_j,D_j)",
+        "score_follower": "D_j"
+      }
+    },
+    "initial_action": {
+      "I_proposal": 0.0,
+      "candidate_D": 0.0,
+      "signed_REF_first": 0.0,
+      "signed_REF_second": 0.0
+    },
+    "partition_seed_fields": [
+      "seed_namespace",
+      "model_seed",
+      "world",
+      "pair_index",
+      "action_role",
+      "tree_index"
+    ],
+    "partition_seed_excluded_fields": [
+      "selector_id",
+      "candidate_id"
+    ],
+    "proposal_definition": "TREE_PROPOSAL",
+    "partition_seed_normalization": "uint64_hash_mod_2**32_for_sklearn_random_state"
+  },
+  "correction": {
+    "fit_role": "C_fit",
+    "selection_role": "C_select",
+    "input_dimension": 9,
+    "hidden_widths": [
+      32,
+      32
+    ],
+    "activation": "tanh",
+    "epsilon": 0.1,
+    "decoder": "0.1*tanh(raw)",
+    "target": "y_std - frozen_qT_std",
+    "clip_residual_target": false,
+    "objective": "mean((C - (y_std-qT_std))^2)",
+    "initialization": {
+      "hidden": "standard shared initialization group",
+      "output_weight": 0.0,
+      "output_bias": 0.0
+    },
+    "optimizer": "SGD",
+    "momentum": 0.0,
+    "learning_rate": 0.01,
+    "batch_size": 128,
+    "steps": 300,
+    "checkpoint_steps": [
+      0,
+      50,
+      100,
+      150,
+      200,
+      250,
+      300
+    ],
+    "checkpoint_metric": "C_select final prediction MSE",
+    "checkpoint_tie_break": "earlier_step",
+    "prefix_retraining": false,
+    "deduplicate_only_exact_prefix_config_data": true,
+    "minibatch_sampling": {
+      "policy": "shuffle without replacement; full batches; reshuffle each epoch",
+      "stream_seed_fields": [
+        "seed_namespace",
+        "data_seed",
+        "model_seed",
+        "world",
+        "pair_index",
+        "C_fit"
+      ],
+      "arm_id_in_seed": false,
+      "private_cursor_per_fit": true
+    },
+    "precision": "float32",
+    "weight_decay": 0.0
+  },
+  "phase_definitions": {
+    "P0": {
+      "status": "ANALYTIC_CHECKS_AVAILABLE_BACKEND_CHECKS_PENDING",
+      "analytic_M1_cases": 6,
+      "analytic_M2_cases": 3,
+      "includes_backend_gradient_tree_and_resume_checks": true,
+      "standalone_training_pilot": false
+    },
+    "P1_DEV_CORE": {
+      "campaign": "DEV",
+      "T": 1,
+      "C": false,
+      "evaluation_role": "DEV_EVAL",
+      "prefix_outcomes": 36,
+      "core_fit_nodes": 56
+    },
+    "P2_DEV_WITH_C": {
+      "campaign": "DEV",
+      "T": 1,
+      "C": true,
+      "reuse_P1_core": true,
+      "max_additional_C_fit_nodes": 27,
+      "evaluation_views": 63
+    },
+    "P3_CONFIRM_WITH_C": {
+      "campaign": "CONFIRM",
+      "T": 1,
+      "C": true,
+      "requires_protocol_seal": true,
+      "evaluation_role": "FINAL_TEST",
+      "prefix_outcomes": 180,
+      "core_fit_nodes": 280,
+      "max_C_fit_nodes": 135,
+      "evaluation_views": 315,
+      "analysis_scope": "effect_estimation",
+      "practical_claims_enabled": false
+    },
+    "P4_REPEAT": {
+      "active": false,
+      "synthetic_proposed_T": 3,
+      "legacy_T": "INHERIT",
+      "requires_actual_previous_prefix_binding": true,
+      "mandatory_before_iterative_pipeline_claim": true,
+      "test_access_rule": "preregister methods, T, contrasts and release scope before first FINAL_TEST release, or use a fresh evaluation cohort / explicitly exploratory analysis"
+    },
+    "P5_REAL": {
+      "active": false,
+      "requires_legacy_source_binding": true,
+      "preserve_existing_split_seed_decoder_risk_contracts": true
+    }
+  },
+  "statistics": {
+    "primary_metric": "task_MSE_in_standardized_y_units",
+    "secondary_metric": "RMSE_and_raw_y_units",
+    "primary_contrast": "efficacy_method_minus_reference_pre_C",
+    "primary_family_size": 6,
+    "primary_family": {
+      "id": "efficacy_pre_c",
+      "contrasts": [
+        {
+          "backend": "neural",
+          "method": "N_ALT",
+          "reference": "N_REF_MATCH"
+        },
+        {
+          "backend": "tree",
+          "method": "T_PAIR_SYN",
+          "reference": "T_REF_CAND"
+        }
+      ],
+      "environments": [
+        "SYN_SYM",
+        "SYN_HET",
+        "SYN_BIAS"
+      ],
+      "delta": "method_minus_reference_MSE",
+      "beneficial_direction": "negative",
+      "alpha": 0.05,
+      "sidedness": "two_sided",
+      "multiplicity": "holm",
+      "replicate_count": 5
+    },
+    "key_secondary_contrast": "STACK_minus_ALT_pre_C_and_post_C_in_separate_families",
+    "key_secondary_family_size": 6,
+    "formal_family_tests": "paired two-sided t under independent approximately normal replicate-difference assumptions; Holm separately within each declared family; intervals labelled unadjusted",
+    "interval": "paired 95 percent t interval over five independent replicate differences; df=4; assumption-sensitive and unadjusted",
+    "show_all_replicates": true,
+    "sym_bias_independent_datasets": false,
+    "guaranteed_power": false,
+    "final_test_metric_release": "after protocol seal and required paired block completion; all campaign scientific choices fixed; no test-driven arm, metric, T, or seed adaptation",
+    "analysis_scope": "effect_estimation",
+    "practical_claims_enabled": false,
+    "key_secondary_families": [
+      {
+        "id": "mechanism_pre_c",
+        "contrast": "STACK_minus_ALT_pre_C",
+        "family_size": 6
+      },
+      {
+        "id": "mechanism_post_c",
+        "contrast": "STACK_minus_ALT_post_C",
+        "family_size": 6
+      }
+    ],
+    "overall_any_family_success_allowed": false,
+    "minimum_effect": null,
+    "equivalence_margin": null,
+    "max_training_cost_ratio": null,
+    "max_inference_cost_ratio": null,
+    "practical_threshold_policy": "Required before FINAL_TEST release for any practical-success/equivalence extension; current approved revision explicitly limits this campaign to effect estimation and disables those verdicts.",
+    "final_test_release_scope": "effect_estimation_no_practical_success_or_equivalence_verdict",
+    "failed_or_degenerate_test": "NOT_TESTABLE with reason; retain full planned family; no automatic equivalence or p=0",
+    "family_nonrejection_placeholder": 1.0,
+    "placeholder_is_reported_p_value": false,
+    "missing_pairs": "report n_planned, n_complete, failures and missing IDs; no confirmatory-success conclusion from an incomplete planned contrast",
+    "observed_zero_differences": "report observed equality separately from testability and population equivalence",
+    "sd_zero_nonzero_difference": "report constant observed differences; t statistic and interval not inferred by adding epsilon",
+    "fixed_replicate_policy": "N=5 fixed before FINAL_TEST; no significance-triggered additional seeds; power for intended practical effect is unestablished",
+    "correlated_environments": "SYM and BIAS share world data and base; do not pool them as independent replicate observations",
+    "comparison_scope": "architecture-matched two-head residual reference; broader standard boosting superiority needs preserved real baseline panel",
+    "latent_function_metric": {
+      "name": "function_MSE",
+      "role": "evaluation_only_secondary",
+      "use_for_training_or_selection": false
+    },
+    "repeated_t_extension": "preregister methods, T, contrasts and release scope before first FINAL_TEST release, or use a fresh evaluation cohort / explicitly exploratory analysis",
+    "extension_publication_status": "T3 inactive; no T1-only evidence supports an evaluated iterative T3 pipeline"
+  },
+  "mechanism_metrics": [
+    "stage_MSE",
+    "mean_u_plus_d",
+    "mean_abs_u_minus_d",
+    "two_mean_min_u_d",
+    "cancellation_ratio",
+    "zero_and_cap_frequencies",
+    "signed_bias",
+    "fixed_follower_sensitivity",
+    "retrained_follower_sensitivity",
+    "extra_follower_fit_improvement"
+  ],
+  "extensions": {
+    "full_factorial": false,
+    "preserve_approved_existing_arms": true,
+    "axes": [
+      "T=3",
+      "mu=0",
+      "K=1_or_5_paired",
+      "D_capacity",
+      "D_cap=0.5",
+      "symmetric_role_losses",
+      "deterministic_statistical_learned_policies",
+      "reverse_order",
+      "distributional_losses",
+      "generative_policies",
+      "legacy_Nash_MTL_separate"
+    ],
+    "additional_diagnostic_fit_costs_in_core_counts": false,
+    "moderate_role_strength": {
+      "status": "PLANNED_INACTIVE",
+      "example_tau_D_effective": 0.4,
+      "implied_beta_with_tau_D_point2": 1.0,
+      "optimality_claim": false,
+      "requires_fixed_loss_scale_and_optimizer_contract": true,
+      "not_in_active_fit_counts": true
+    },
+    "full_new_prefix_C": {
+      "status": "PLANNED_INACTIVE",
+      "additional_C_fit_upper_bound_per_replicate": 9,
+      "not_in_active_fit_counts": true
+    }
+  },
+  "count_contract": {
+    "per_replicate_world_base": 2,
+    "per_replicate_neural_trajectories": 18,
+    "per_replicate_tree_action_fits": 36,
+    "per_replicate_core_fit_nodes": 56,
+    "per_replicate_prefix_outcomes": 36,
+    "per_replicate_max_C_fits": 27,
+    "fit_node_equal_work_units": false,
+    "actual_runtime_job_durations": null,
+    "original_v1_0_profile": {
+      "per_replicate_world_base": 2,
+      "per_replicate_neural_trajectories": 12,
+      "per_replicate_tree_action_fits": 24,
+      "per_replicate_core_fit_nodes": 38,
+      "per_replicate_prefix_outcomes": 27,
+      "per_replicate_max_C_fits": 27,
+      "fit_node_equal_work_units": false,
+      "actual_runtime_job_durations": null
+    },
+    "C_scope": "original four neural and five tree outputs only; nine added prefixes are pre-C only"
+  },
+  "repeated_extension": {
+    "status": "PLANNED_INACTIVE",
+    "synthetic_T": 3,
+    "training": "greedy_stagewise; freeze all selected preceding pairs; train new pair from shared pair-index initialization",
+    "parameter_response_scope": "within current pair only; no differentiation through earlier frozen pairs",
+    "fresh_action_policies_each_pair": true,
+    "same_role_sets_reused_across_pairs": true,
+    "terminal_C": "one newly fitted C on selected qT; C for q1 is not reused on q3",
+    "first_pair_reuse_requires": [
+      "same pair-local objective",
+      "same inputs and incoming prefix",
+      "same initialization and streams",
+      "same caps and normalization",
+      "same checkpoint selection independent of total T"
+    ],
+    "exact_bank_reuse_requires_actual_parent_digest": true,
+    "full_panel_upper_bound_per_replicate": {
+      "base_fits": 2,
+      "neural_pair_trajectories": 36,
+      "tree_action_fits": 180,
+      "core_fits": 218,
+      "prefix_outcomes_at_T3": 27,
+      "additional_core_after_T1": 180,
+      "new_C_fits_at_T3": 27
+    },
+    "five_replicate_full_panel_upper_bound": {
+      "T3_core_including_reused_T1": 1090,
+      "additional_core_after_T1": 900,
+      "new_C_fits_at_T3": 135,
+      "T3_core_and_T3_C": 1225,
+      "all_T1_and_T3_core_and_both_C": 1360
+    },
+    "bounds_exclude": [
+      "optional audits",
+      "profiling",
+      "retries",
+      "other ablations"
+    ],
+    "not_generated_as_executable_DAG": true,
+    "count_scope": "Original v1.0 nine-arm panel only; active T1 bridge and T_REF_CAND are not included in these inactive T3 bounds.",
+    "active_v1_1_panel_T3": {
+      "status": "PLANNED_INACTIVE_UNBUDGETED",
+      "not_in_current_counts": true,
+      "requires_actual_scope_and_parent_binding": true
+    }
+  },
+  "mechanism_metric_contracts": {
+    "directional": {
+      "path": "mean(u+d)",
+      "net": "mean(abs(u-d))",
+      "cancel": "path-net=2*mean(min(u,d))"
+    },
+    "signed_reference": {
+      "path": "mean(abs(s1)+abs(s2))",
+      "net": "mean(abs(s1-s2))",
+      "cancel": "path-net; do not use 2*mean(min(s1,s2))"
+    },
+    "tiny_denominator_epsilon": 1e-12,
+    "no_op_and_saturation_absolute_tolerance": 1e-07,
+    "per_pair_before_cross_pair_aggregation": true
+  },
+  "role_direction_bridge": {
+    "status": "PLANNED_ACTIVE",
+    "backend": "neural",
+    "T": 1,
+    "C": false,
+    "response_mode": "stop_parameter_response",
+    "reused_cells": [
+      "N_REF_MATCH",
+      "N_ALT"
+    ],
+    "new_cells": {
+      "N_DIR_TASK": {
+        "direction": "directional",
+        "leader_objective": "R(V)+Omega_I",
+        "follower_objective": "R(V)+Omega_D",
+        "alpha": 0.0,
+        "beta": 0.0,
+        "leader_definition": "DIR_TASK_I",
+        "follower_definition": "DIR_TASK_D"
+      },
+      "N_SIGNED_ROLE": {
+        "direction": "signed",
+        "leader_objective": "J_I",
+        "follower_objective": "J_D",
+        "alpha": 0.1,
+        "beta": 0.1,
+        "leader_definition": "J_I",
+        "follower_definition": "J_D"
+      }
+    },
+    "everything_else": "same base/data/initialization/sampling/K/optimizer/budgets/checkpoint contract as core",
+    "incremental_fit_nodes_dev": 6,
+    "incremental_fit_nodes_confirm_full_panel": 30,
+    "purpose": "separate direction constraint from adding role auxiliary losses; does not alone isolate asymmetry from auxiliary supervision",
+    "pure_asymmetry_control": "paired symmetric tau=0.5/0.5 with same alpha/beta as separate planned axis",
+    "not_in_core_counts": false,
+    "interpretation_limit": "Direction factor includes implemented action support and net reachable range; it does not isolate sign from net range."
+  },
+  "seed_namespace": "IDG-EXEC-DESIGN-1.0",
+  "seed_namespace_policy": "Retain the exact v1.0 namespace and payload values when only the serialization schema changes.",
+  "tree_reference_candidates": {
+    "status": "PLANNED_ACTIVE",
+    "arm_id": "T_REF_CAND",
+    "base_arm": "T_REF_MATCH",
+    "T": 1,
+    "C": false,
+    "scales": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "fit_role": "A_inner",
+    "selection_role": "B_outer",
+    "score": "R(V_j)",
+    "reuse_first_and_scale_one_second": true,
+    "incremental_fit_nodes_dev": 12,
+    "incremental_fit_nodes_confirm_full_panel": 60,
+    "not_in_core_counts": false,
+    "interpretation_limit": "Matches candidate count and selection data; this is a whole-method utility comparison, not an isolated sign or response intervention."
+  },
+  "diagnostics": {
+    "neural": {
+      "enabled_for_registered_runs": true,
+      "cadence_steps": [
+        50,
+        100,
+        150,
+        200,
+        250,
+        300,
+        350,
+        400
+      ],
+      "role_subset": {
+        "A_inner": "first min(128,n_role) sample_ids in stable sorted order",
+        "B_outer": "first min(128,n_role) sample_ids in stable sorted order"
+      },
+      "action_gradient_reduction": "per_example_before_mean",
+      "projection_step": 0.01,
+      "local_other_parameters": "fixed",
+      "local_input_response": "retain actual U input path; do not differentiate follower retraining in local action residual",
+      "mutate_training_state": false,
+      "consume_training_minibatch_cursor": false,
+      "consume_training_rng": false,
+      "seed_exclusion_threshold": null,
+      "response_arm": "N_STACK",
+      "response_source": "last_outer_start_snapshot_and_actual_K_A_batches",
+      "response_outer_probe": "fixed_B_outer_slice",
+      "record_steps": [
+        "source_outer_start_step",
+        "reported_checkpoint_step"
+      ],
+      "response_compare": "full K-step response gradient minus stop-parameter-response gradient at identical forward/follower states",
+      "commit": false,
+      "overhead_in_runtime": true,
+      "metrics": [
+        "raw_interior_and_boundary_fractions",
+        "raw_boundary_distance",
+        "parameter_gradient_norm",
+        "action_projected_gradient_residual",
+        "observed_probe_reentry",
+        "response_term_norm",
+        "direct_response_cosine_when_both_nonzero"
+      ],
+      "interpretation": "local probe only; no global stationarity, realizability, permanent whole-support death or generalization guarantee"
+    },
+    "identity_policy": "diagnostic/evaluation identity only; recording changes must not change training numerical intent",
+    "fallback_policy": "no per-arm or per-seed decoder reset/replacement in independent evaluation; DEV-motivated policy changes require a new matched version",
+    "extra_full_model_fits": 0
+  },
+  "evaluation": {
+    "primary": "task_MSE_in_standardized_y_units",
+    "secondary": [
+      "RMSE",
+      "raw_y_unit_MSE"
+    ],
+    "function_metric": {
+      "name": "function_MSE",
+      "active_roles": [
+        "FINAL_TEST"
+      ],
+      "truth_transform": "f_std=(f(x)-A_base_y_mean)/A_base_y_sd",
+      "formula": "mean((prediction_std-f_std)^2)",
+      "paired_identity": "E[(pA-Ystd)^2-(pB-Ystd)^2 | X,trained_models,A_base_scale]=(pA-fstd)^2-(pB-fstd)^2",
+      "level_interpretation": "conditional-mean estimation error; single-model value excludes observation noise variance and is not raw observational risk",
+      "use_for_training": false,
+      "use_for_checkpoint_selection": false,
+      "use_for_candidate_selection": false,
+      "use_for_DEV_promotion": false,
+      "extra_model_fits": 0,
+      "evaluation_access": "privileged truth available to evaluator only; inference feature whitelist unchanged"
+    },
+    "compare_C_effect": "Within each eligible fixed prefix compare post-C minus pre-C; post-C STACK-minus-ALT measures pipeline method difference, not the isolated C effect",
+    "C_eligibility": [
+      "N_REF_MATCH",
+      "N_TEAM",
+      "N_ALT",
+      "N_STACK",
+      "T_REF_MATCH",
+      "T_PAIR_SYN",
+      "T_TEAM",
+      "T_ALT",
+      "T_STACK"
+    ]
+  },
+  "revision": {
+    "version": "IDG-EXEC-DESIGN-1.1",
+    "date": "2026-11-19",
+    "preserved_reference": "reference/APPROVED_PARENT_PLAN_20261119.txt",
+    "prior_package_snapshot": "review_history/v1_0_before_final_revision",
+    "scope": "design, static planner, analytic scalar checks; no model training or runtime dispatch",
+    "final_change_notes": "FINAL_REVISION_NOTES_KO.txt"
+  }
+}

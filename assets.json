@@ -1,0 +1,32 @@
+{
+  "direction": {
+    "archive": "IDG-v1.7.0-direction.zip",
+    "sha256": "19307fdd050b976cb2484296d3ed6ed9b1cddcc418f30cb011b5a4b8a5aa2f9c",
+    "bytes": 3741903,
+    "files": 64
+  },
+  "evidence": {
+    "archive": "IDG-v1.7.0-evidence.zip",
+    "sha256": "653ebe29f60ccbf22ffbeacf3ddc994d90d6f325390c71e5e748cb42eb7c4696",
+    "bytes": 18436271,
+    "files": 62
+  },
+  "reference": {
+    "archive": "IDG-v1.7.0-reference.zip",
+    "sha256": "b993d954ef938d96d075916668dad18c844c8a9c79db020d3ef87456d7e2ecb9",
+    "bytes": 33550408,
+    "files": 32
+  },
+  "routing": {
+    "archive": "IDG-v1.7.0-routing.zip",
+    "sha256": "6a40bbe44934f4eb4754612cac730be5355107db058ce2708cf3cbd03ef07435",
+    "bytes": 15559351,
+    "files": 288
+  },
+  "transfer": {
+    "archive": "IDG-v1.7.0-transfer.zip",
+    "sha256": "c12e61e8e0c09b34861fdb49cb3cac64ae50cb65f4c5c0bcacccb02e00d5d992",
+    "bytes": 1606444,
+    "files": 8
+  }
+}

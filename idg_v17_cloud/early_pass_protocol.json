@@ -1,0 +1,7 @@
+{
+  "stage":"Exploratory after observing v1.7 FRESH36 post-filter results. Historical FRESH36 will be reused. No target labels for fitting or rule selection.",
+  "question":"Can a screen applied before a high-resolution pass reduce high-resolution forwards while retaining the post-filter's gains?",
+  "population":"Within the original top 20 percent of frames determined only from low-resolution weak small-box confidence, include every frame, including those that would produce no additional candidate.",
+  "scoring":"Compare the original low-resolution uncertainty rank and a standardized ridge (alpha 10) predicting incremental TP - 0.25 FP using low-resolution features only. Selected post-filter fixed at v1.7 selection. Leave one development drive out for outer scoring, and derive reward labels within the outer training drives using further held-drive-out post-filter probabilities.",
+  "candidates":"Keep top 50, 75, 90 or 100 percent of eligible frames by each screen. At selection use the smallest number of passes retaining at least 85 percent of added TP, 80 percent of added small TP and 85 percent of incremental utility of the fully applied post-filter on held-out development folds. Tie break by higher utility, then fixed ordering. Refit on DEV15, apply to OLD6 and FRESH36. Measure passes, boxes, TP, FP, AP and retention; report new and old high-pass counts. This is a cohort-budgeted offline policy. No wall-time or new independent drive claim."
+}

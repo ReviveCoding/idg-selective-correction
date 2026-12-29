@@ -1,0 +1,52 @@
+{
+  "dev": {
+    "original_rows": 4299918,
+    "sampled_rows": 358327,
+    "units": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "test": {
+    "original_rows": 2117819,
+    "sampled_rows": 176485,
+    "units": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "A_var": [
+    "unit",
+    "cycle",
+    "Fc",
+    "hs"
+  ],
+  "W_var": [
+    "alt",
+    "Mach",
+    "TRA",
+    "T2"
+  ],
+  "X_s_var": [
+    "T24",
+    "T30",
+    "T48",
+    "T50",
+    "P15",
+    "P2",
+    "P21",
+    "P24",
+    "Ps30",
+    "P40",
+    "P50",
+    "Nf",
+    "Nc",
+    "Wf"
+  ]
+}

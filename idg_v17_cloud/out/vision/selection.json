@@ -1,0 +1,19 @@
+{
+  "arm": "PROB_25",
+  "source": "DEV15 leave-one-drive-out probabilities",
+  "eligible": [
+    "INCUMBENT",
+    "NATIVE_RERANK",
+    "PROB_RERANK",
+    "NATIVE_20",
+    "NATIVE_40",
+    "AGREE_25",
+    "AGREE_50",
+    "JOINT_25",
+    "PROB_15",
+    "PROB_25",
+    "PROB_35"
+  ],
+  "n_development_drives": 15,
+  "n_extra_development": 68
+}

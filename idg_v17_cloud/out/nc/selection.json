@@ -1,0 +1,15 @@
+{
+  "dev_units": 6,
+  "selected_quantile": 0.4,
+  "global_alpha": 0.3201488110696942,
+  "threshold": 22.0,
+  "weights": [
+    0.0,
+    0.5420777551650119
+  ],
+  "penalty_per_mean_engine_energy": 0.25,
+  "unregularized_weights": [
+    0.0,
+    0.5534720288169414
+  ]
+}
